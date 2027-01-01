@@ -1,7 +1,7 @@
 {
   "description": "ESP32 com sensor de calor e de abafada no quarto que separa abafada forte de sem-respiro e avisa para recolher o carro e cobrir a placa solar, com simulador sem hardware.",
   "devDependencies": {
-    "@eslint/js": "^9.39.2",
+    "@eslint/js": "^10.0.1",
     "axe-core": "^4.14.1",
     "eslint": "^9.39.1",
     "knip": "6.57.0",
