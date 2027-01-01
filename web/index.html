@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Noite Sem Respiro: o quarto que nao esfria</title>
+<meta name="description" content="ESP32 com sensor de temperatura e umidade no quarto de idoso que percebe a noite que nao esfria e avisa para ventilar, hidratar e conferir quem dorme ali. Simulador completo sem hardware.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="theme-color" content="#7c2d12">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<script src="frame-buster.js"></script>
+<script src="observabilidade-ui.js"></script>
+<link rel="stylesheet" href="styles.css">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Noite Sem Respiro">
+<meta property="og:description" content="ESP32 com sensor de temperatura e umidade no quarto de idoso que percebe a noite que nao esfria e avisa para ventilar, hidratar e conferir quem dorme ali. Simulador completo sem hardware.">
+<meta property="og:url" content="https://manoelvictord.github.io/noite-sem-respiro/">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Noite Sem Respiro", "url": "https://manoelvictord.github.io/noite-sem-respiro/", "description": "ESP32 com sensor de temperatura e umidade no quarto de idoso que percebe a noite que nao esfria e avisa para ventilar, hidratar e conferir quem dorme ali. Simulador completo sem hardware.", "inLanguage": "pt-BR", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Web", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "BRL"}}</script>
+</head>
+<body>
+<a class="pular skip-link" href="#simulador">Pular para o simulador</a>
+<header class="beiral">
+  <p class="beiral-marca">Vigia do quarto</p>
+  <p class="beiral-nota">O alerta cobre a cidade inteira. O quarto que nao esfria a noite fica aqui.</p>
+  <nav class="beiral-nav" aria-label="Fileiras da página">
+    <a href="#simulador">Simulador</a>
+    <a href="#resposta">Resposta</a>
+    <a href="#calibracao">Calibração</a>
+    <a href="#hardware">Aparelho</a>
+  </nav>
+</header>
+
+<div class="topo">
+  <div class="topo-texto">
+    <h1>noite<br>sem respiro</h1>
+    <p class="subtitulo">Um sensor de temperatura e umidade no quarto acompanha a noite inteira: quarto que respira esfria de madrugada, noite sem respiro fica quente e abafada por horas. Quando a persistencia passa do limiar, o aparelho acende, apita e registra, a tempo de ventilar, oferecer agua e conferir o idoso.</p>
+    <div class="sinal estado-carregando" id="carimbo" data-estado="carregando" role="status" aria-live="polite" aria-busy="true">
+      <span class="sinal-rotulo">No quarto agora</span>
+      <span class="sinal-texto" id="sinal-texto">Carregando a vigia...</span>
+    </div>
+  </div>
+  <div class="quarto" id="quarto" data-intensidade="2" aria-hidden="true">
+    <svg class="quarto-svg" viewBox="0 0 360 250" role="img">
+      <rect x="0" y="0" width="360" height="250" class="ceu"/>
+      <g class="abafada-linhas">
+        <line x1="40" y1="8" x2="30" y2="46"/><line x1="95" y1="4" x2="85" y2="42"/>
+        <line x1="150" y1="10" x2="140" y2="48"/><line x1="205" y1="4" x2="195" y2="42"/>
+        <line x1="260" y1="10" x2="250" y2="48"/><line x1="315" y1="4" x2="305" y2="42"/>
+      </g>
+      <g class="calors">
+        <circle class="calor p1" cx="58" cy="26" r="6"/>
+        <circle class="calor p2" cx="118" cy="14" r="5"/>
+        <circle class="calor p3" cx="176" cy="30" r="7"/>
+        <circle class="calor p4" cx="232" cy="16" r="5"/>
+        <circle class="calor p5" cx="288" cy="28" r="6"/>
+        <circle class="calor p6" cx="330" cy="12" r="5"/>
+        <circle class="calor p7" cx="88" cy="40" r="5"/>
+        <circle class="calor p8" cx="262" cy="42" r="6"/>
+      </g>
+      <g class="fileiras">
+        <path d="M10 108 Q40 84 70 108 Q100 84 130 108 Q160 84 190 108 Q220 84 250 108 Q280 84 310 108 Q340 84 356 104 L356 128 L10 128 Z" class="noite-fileira f1"/>
+        <path d="M10 146 Q40 122 70 146 Q100 122 130 146 Q160 122 190 146 Q220 122 250 146 Q280 122 310 146 Q340 122 356 142 L356 166 L10 166 Z" class="noite-fileira f2"/>
+        <path d="M10 184 Q40 160 70 184 Q100 160 130 184 Q160 160 190 184 Q220 160 250 184 Q280 160 310 184 Q340 160 356 180 L356 204 L10 204 Z" class="noite-fileira f3"/>
+        <rect x="10" y="204" width="346" height="10" class="calha"/>
+        <circle cx="196" cy="128" r="9" class="sensor-ponto"/>
+        <rect x="188" y="120" width="16" height="16" rx="3" class="sensor-caixa"/>
+      </g>
+    </svg>
+    <p class="numero-calor"><span id="numero-indice">66</span><span class="unidade">de 100 de indice de calor</span></p>
+    <p class="quarto-nota">Indice informado no simulador. A curva sobe conforme o calor e a persistencia que voce marca.</p>
+  </div>
+</div>
+
+<main>
+  <section class="fileira" id="simulador" aria-labelledby="titulo-simulador">
+    <div class="fileira-cabeca">
+      <span class="selo-fileira" aria-hidden="true">fileira 1</span>
+      <h2 id="titulo-simulador">Simulador sem hardware</h2>
+    </div>
+    <p class="nota">Tudo nesta página roda no seu navegador, com valores que você informa. Não é medição em tempo real de nenhum sensor e nenhum limiar aqui é garantia de detecção: sao parametros educativos ajustaveis na calibracao de cada quarto, nao recomendacao medica.</p>
+
+    <div class="cenarios" role="group" aria-label="Cenários prontos">
+      <button type="button" data-cenario="respira">Noite que respira</button>
+      <button type="button" data-cenario="abafada-forte">Abafado sem persistencia</button>
+      <button type="button" data-cenario="quente">Quente persistente</button>
+      <button type="button" data-cenario="sem-respiro">Noite sem respiro</button>
+      <button type="button" data-cenario="critica">Noite critica</button>
+      <button type="button" data-cenario="sem-leitura">Sensor sem leitura</button>
+    </div>
+
+    <form id="form-quarto" novalidate>
+      <div class="grade-form">
+        <div>
+          <label for="nome">Nome do quarto monitorado</label>
+          <input id="nome" name="nome" type="text" maxlength="60" value="Quarto da avo" autocomplete="off">
+          <label for="tipo">Perfil do quarto</label>
+          <select id="tipo" name="tipo">
+            <option value="quarto-idoso" selected>Quarto de idoso</option>
+            <option value="quarto-crianca">Quarto de crianca</option>
+            <option value="quarto-interno">Quarto interno sem janela</option>
+            <option value="quarto-cobertura">Quarto sob cobertura quente</option>
+            <option value="outro">Outro quarto da casa</option>
+          </select>
+          <label for="limiar-forte">Limiar forte próprio, de 30 a 100 (opcional)</label>
+          <input id="limiar-forte" name="limiar-forte" type="number" min="30" max="100" step="1" placeholder="Vazio usa o padrao do perfil" autocomplete="off">
+          <label class="caixa"><input id="leitura" type="checkbox" checked> Sensores do quarto respondendo</label>
+        </div>
+        <div>
+          <label for="indice">Indice de calor do quarto: <output id="indice-saida" for="indice">66 de 100</output></label>
+          <input id="indice" name="indice" type="range" min="0" max="100" step="1" value="66">
+          <div class="escala" aria-hidden="true">
+            <span>0</span><span id="marca-quente">quente</span><span id="marca-sem-respiro">sem-respiro</span><span id="marca-forte">forte</span><span>100</span>
+          </div>
+          <label for="horas">Horas acima do limiar na noite: <output id="horas-saida" for="horas">9</output></label>
+          <input id="horas" name="horas" type="range" min="0" max="40" step="1" value="9">
+          <label for="abafada">Umidade do ar no quarto: <output id="abafada-saida" for="abafada">78%</output></label>
+          <input id="abafada" name="abafada" type="range" min="0" max="100" step="1" value="78">
+          <p class="nota">A separacao mora no cruzamento: umidade alta sozinha abafa sem aquecer; noite sem respiro mantem o indice alto por horas. Pico isolado fica como quente, porque pode ser banho quente ou porta fechada.</p>
+        </div>
+      </div>
+      <p class="erro" id="erro-form" role="alert" hidden></p>
+      <div class="acoes">
+        <button type="submit" id="adicionar">Adicionar quarto a vigia</button>
+        <button type="button" id="limpar-quartos" class="secundario">Limpar quartos</button>
+      </div>
+    </form>
+
+    <div class="resultado" aria-live="polite">
+      <p class="rotulo-estado">Estado do quarto em edicao</p>
+      <p class="estado" id="estado">-</p>
+      <p id="acao">-</p>
+      <p class="margem" id="margem">-</p>
+      <div class="regua" role="img" aria-label="Indice de calor contra os limiares do perfil" id="regua">
+        <div class="regua-preenchida" id="regua-preenchida"></div>
+        <span class="regua-marca" id="regua-marca-forte">forte</span>
+      </div>
+    </div>
+
+    <h3>Quartos sob a vigia</h3>
+    <p id="resumo" class="resumo">Nenhum quarto ainda.</p>
+    <ul id="lista-quartos" class="lista"></ul>
+    <p id="vazio-quartos" class="vazio">A vigia esta vazia. Adicione o quarto do idoso, o da crianca e o interno para comecar.</p>
+  </section>
+
+  <section class="fileira" id="resposta" aria-labelledby="titulo-resposta">
+    <div class="fileira-cabeca">
+      <span class="selo-fileira" aria-hidden="true">fileira 2</span>
+      <h2 id="titulo-resposta">Registrar a resposta a noite quente</h2>
+    </div>
+    <p>A noite passou? Registre o que foi feito, o pico do indice e quantas horas ficaram acima do limiar. Conferir quem dormiu ali de manha e obrigatorio: noite quente repetida cobra do corpo no dia seguinte.</p>
+    <form id="form-resposta" novalidate>
+      <div class="grade-form">
+        <div>
+          <label for="resp-quarto">Quarto monitorado</label>
+          <select id="resp-quarto"></select>
+          <label for="resp-pico">Pico do indice de calor, de 0 a 100</label>
+          <input id="resp-pico" name="resp-pico" type="number" min="0" max="100" step="1" value="66">
+          <label for="resp-horas">Horas acima do limiar na noite</label>
+          <input id="resp-horas" name="resp-horas" type="number" min="0" max="600" step="1" value="9">
+        </div>
+        <fieldset>
+          <legend>O que foi feito</legend>
+          <label class="caixa"><input type="checkbox" name="acao-resp" value="ventilou-quarto" checked> Ventilou o quarto e abriu a janela</label>
+          <label class="caixa"><input type="checkbox" name="acao-resp" value="ofereceu-agua"> Ofereceu agua e conferiu o idoso</label>
+          <label class="caixa"><input type="checkbox" name="acao-resp" value="fechou-janelas"> Fechou janelas e persianas</label>
+          <label class="caixa"><input type="checkbox" name="acao-resp" value="conferiu-idoso"> Conferiu o idoso de manha depois da noite quente</label>
+        </fieldset>
+      </div>
+      <p class="erro" id="erro-resp" role="alert" hidden></p>
+      <p class="sucesso" id="sucesso-resp" role="status" hidden></p>
+      <button type="submit">Registrar resposta</button>
+    </form>
+    <h3>Histórico de noite quentes e respostas</h3>
+    <ul id="lista-respostas" class="lista"></ul>
+    <p id="vazio-resp" class="vazio">Nenhuma noite quente registrada ainda neste navegador. A primeira entra depois do primeiro sem-respiro vigiado.</p>
+    <div class="acoes">
+      <button type="button" id="exportar-csv" class="secundario">Exportar CSV</button>
+      <button type="button" id="exportar-json" class="secundario">Exportar JSON</button>
+      <button type="button" id="exportar-txt" class="secundario">Exportar relatório em texto</button>
+      <button type="button" id="limpar-historico" class="secundario">Apagar histórico</button>
+    </div>
+  </section>
+
+  <section class="fileira" id="calibracao" aria-labelledby="titulo-calibracao">
+    <div class="fileira-cabeca">
+      <span class="selo-fileira" aria-hidden="true">fileira 3</span>
+      <h2 id="titulo-calibracao">Calibração dos sensores</h2>
+    </div>
+    <p>O sensor de calor é um disco sensor de temperaturaelétrico colado sob a noite: cada noite quente vira um pico de tensão lido no ADC. O índice de 0 a 100 nasce da linha de base da noite quieta e do fundo de escala que você confirmar na bancada, batendo na noite com a mão e depois com gelo de verdade se tiver.</p>
+    <div class="grade-form">
+      <div>
+        <label for="pico-adc">Pico do calor no ADC: <output id="pico-saida" for="pico-adc">2600</output></label>
+        <input id="pico-adc" type="range" min="0" max="4095" step="10" value="2600">
+        <label for="base-adc">Linha de base da noite quieta</label>
+        <input id="base-adc" type="number" min="0" max="2000" step="10" value="200">
+        <label for="fundo-adc">Fundo de escala calibrado</label>
+        <input id="fundo-adc" type="number" min="400" max="4095" step="10" value="3600">
+        <p class="resultado-calibracao" id="resultado-calibracao" aria-live="polite">-</p>
+      </div>
+      <div>
+        <label for="leitura-adc">Sensor de abafada no ADC: <output id="leitura-saida" for="leitura-adc">900</output></label>
+        <input id="leitura-adc" type="range" min="0" max="4095" step="10" value="900">
+        <p class="resultado-calibracao" id="resultado-supervisao" aria-live="polite">-</p>
+        <p class="nota">Banda baixa e umidade alta, banda media e circuito integro e fora das bandas e curto ou cabo rompido: sem leitura, nunca noite fresca. As bandas são as da ligação documentada e se confirmam na bancada de quem montar.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="fileira contexto" aria-labelledby="titulo-contexto">
+    <div class="fileira-cabeca">
+      <span class="selo-fileira" aria-hidden="true">fileira 4</span>
+      <h2 id="titulo-contexto">Por que agora: a tempestade de dezembro</h2>
+    </div>
+    <div id="contexto-inmet"></div>
+    <div id="contexto-alerta"></div>
+  </section>
+
+  <section class="fileira" id="hardware" aria-labelledby="titulo-hardware">
+    <div class="fileira-cabeca">
+      <span class="selo-fileira" aria-hidden="true">fileira 5</span>
+      <h2 id="titulo-hardware">O aparelho de verdade</h2>
+    </div>
+    <div class="grade-form">
+      <div>
+        <h3>Materiais</h3>
+        <ul class="materiais">
+          <li>Placa ESP32 (devkit) com fonte USB de 5 V</li>
+          <li>Disco sensor de temperaturaelétrico colado sob uma noite, com resistor de 1 Mohm em paralelo</li>
+          <li>Placa sensora de abafada com saída analógica, ao lado da noite vigiada</li>
+          <li>Três LEDs (verde, amarelo, vermelho) com resistores de 220 ohm</li>
+          <li>Buzzer ativo de 5 V e botão de reconhecimento</li>
+          <li>Caixa estanque para a placa, cabo blindado curto até os sensores</li>
+        </ul>
+        <p class="nota">Sem preço aqui de propósito: preço muda por loja e cidade. Confira antes de comprar e nunca pague por lista de materiais.</p>
+      </div>
+      <div>
+        <h3>Ligação</h3>
+        <table>
+          <thead><tr><th>Peça</th><th>Pino do ESP32</th></tr></thead>
+          <tbody>
+            <tr><td>Sensor de calor sensor de temperaturaelétrico (sinal)</td><td>GPIO 34</td></tr>
+            <tr><td>Sensor de abafada (saída analógica)</td><td>GPIO 35</td></tr>
+            <tr><td>Botão de reconhecimento</td><td>GPIO 26</td></tr>
+            <tr><td>LED verde / amarelo / vermelho</td><td>GPIO 25 / 33 / 32</td></tr>
+            <tr><td>Buzzer</td><td>GPIO 14</td></tr>
+          </tbody>
+        </table>
+        <p>Segurar o botão reconhece o alerta e silencia o buzzer por um tempo, sem apagar o registro da maior noite quente. Com Wi-Fi configurado, a página local mostra estado, indice e maior noite quente, e aceita reconhecer e silenciar com token, para o aviso chegar ao celular na rede de casa. Sem configuração, funciona offline, sem nenhuma senha padrão.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>Noite Sem Respiro é projeto aberto (MIT) de Manoel Victor Duarte. Não substitui o alerta oficial do INMET nem a Defesa Civil, e limiar de calor não é garantia de detecção: calibre no seu quarto.</p>
+  <p><a href="https://github.com/ManoelVictorD/noite-sem-respiro">Código, firmware e documentação no GitHub</a></p>
+</footer>
+<script type="module" src="src/app.js"></script>
+</body>
+</html>
