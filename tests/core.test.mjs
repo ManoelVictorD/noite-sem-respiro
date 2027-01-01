@@ -7,6 +7,7 @@ import {
   resumoNoite, rotuloPerfil, umidadeDoArPct, validarQuarto, validarResposta,
 } from "../web/src/core.js";
 import { CENARIOS, CONTEXTO_INMET, LEITURA_DO_ALERTA } from "../web/src/dados.js";
+import { classificarNoite, persistencia } from "../web/src/noite.js";
 
 test("limiares padrao por quarto em ordem crescente", () => {
   assert.deepEqual({ ...PERFIS["quarto-idoso"] }, {
@@ -234,4 +235,22 @@ test("dados datados com fonte e cenario completo", () => {
   assert.equal(CENARIOS.length, 6);
   const estados = CENARIOS.map((c) => classificar(c).estado);
   assert.deepEqual(estados, ["respira", "abafada", "quente", "sem-respiro", "critica", "sem-leitura"]);
+});
+
+
+test("noite sem respiro: minima alta alerta e persistencia conta sequencia", () => {
+  const critica = classificarNoite([
+    { hora: 22, temperatura: 30, umidade: 70 },
+    { hora: 2, temperatura: 28.5, umidade: 74 },
+    { hora: 5, temperatura: 29, umidade: 72 },
+  ]);
+  assert.equal(critica.nivel, "critica");
+  assert.equal(critica.alerta, true);
+  assert.equal(critica.horasAcimaDe28, 3);
+  const fresca = classificarNoite([{ hora: 3, temperatura: 21, umidade: 60 }]);
+  assert.equal(fresca.nivel, "respira");
+  assert.equal(fresca.alerta, false);
+  assert.throws(() => classificarNoite([]), /leituras_invalidas/);
+  const seq = persistencia([critica, critica, critica, fresca]);
+  assert.deepEqual(seq, { noites: 4, quentes: 3, sequencia: true });
 });

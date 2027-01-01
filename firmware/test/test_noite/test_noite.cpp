@@ -55,7 +55,7 @@ void test_semRespiro_e_forte() {
                     noite::classificar(Quarto::QuartoIdoso, leitura(100, 26, 85)));
 }
 
-void test_mesma_noite quente_quartos_diferentes() {
+void test_mesma_noite_quente_quartos_diferentes() {
   TEST_ASSERT_EQUAL(Estado::Critica,
                     noite::classificar(Quarto::QuartoCobertura, leitura(70, 6, 80)));
   TEST_ASSERT_EQUAL(Estado::SemRespiro,
@@ -166,7 +166,7 @@ int main(int, char**) {
   RUN_TEST(test_respira_e_abafada_sem_calor);
   RUN_TEST(test_quente_e_isolado);
   RUN_TEST(test_semRespiro_e_forte);
-  RUN_TEST(test_mesma_noite quente_quartos_diferentes);
+  RUN_TEST(test_mesma_noite_quente_quartos_diferentes);
   RUN_TEST(test_sem_leitura_nunca_respira);
   RUN_TEST(test_limiar_proprio);
   RUN_TEST(test_histerese);
